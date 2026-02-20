@@ -1,0 +1,49 @@
+import random
+from collections import defaultdict
+
+# Total number of rolls
+ROLLS = 1_000_000
+
+# Store streak counts
+true_streaks = defaultdict(int)
+false_streaks = defaultdict(int)
+
+# Initialize
+current_streak = 0
+current_value = None  # True or False
+
+for _ in range(ROLLS):
+    roll = random.randint(1, 37)
+    result = roll <= 17  # True if 1–17, False if 18–37
+
+    if current_value is None:
+        # First roll
+        current_value = result
+        current_streak = 1
+    elif result == current_value:
+        current_streak += 1
+    else:
+        # Streak ended → record it
+        if current_value:
+            true_streaks[current_streak] += 1
+        else:
+            false_streaks[current_streak] += 1
+
+        # Reset streak
+        current_value = result
+        current_streak = 1
+
+# Record the final streak
+if current_value:
+    true_streaks[current_streak] += 1
+else:
+    false_streaks[current_streak] += 1
+
+# Print results
+print("True streaks (roll ≤ 17):")
+for length in sorted(true_streaks):
+    print(f"{length} - {true_streaks[length]}")
+
+print("\nFalse streaks (roll ≥ 18):")
+for length in sorted(false_streaks):
+    print(f"{length} - {false_streaks[length]}")
